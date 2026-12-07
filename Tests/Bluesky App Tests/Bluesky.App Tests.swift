@@ -68,7 +68,9 @@ struct `Bluesky.App Tests` {
         #expect(running.state != .completed && running.state != .failed)
         let done = #"{"jobStatus":{"jobId":"j1","did":"did:plc:invented","state":"JOB_STATE_COMPLETED","blob":{"$type":"blob","ref":{"$link":"bafkreiinvented"},"mimeType":"video/mp4","size":1024}}}"#
         #expect(try Bluesky.App.Video.Job(Array(done.utf8)) == .init(id: "j1", state: .completed, blob: Self.blob))
-        let known = #"{"jobId":"j1","did":"did:plc:invented","state":"JOB_STATE_COMPLETED","error":"already_exists","message":"Video already processed","blob":{"$type":"blob","ref":{"$link":"bafkreiinvented"},"mimeType":"video/mp4","size":1024}}"#
+        let known =
+            #"{"jobId":"j1","did":"did:plc:invented","state":"JOB_STATE_COMPLETED","error":"already_exists","message":"Video already processed","#
+            + #""blob":{"$type":"blob","ref":{"$link":"bafkreiinvented"},"mimeType":"video/mp4","size":1024}}"#
         #expect(try Bluesky.App.Video.Job(Array(known.utf8)) == .init(id: "j1", state: .completed, blob: Self.blob, error: "already_exists", message: "Video already processed"))
         let failed = try Bluesky.App.Video.Job(Array(#"{"jobStatus":{"jobId":"j1","did":"did:plc:invented","state":"JOB_STATE_FAILED","error":"encoding_failure"}}"#.utf8))
         #expect(failed.state == .failed && failed.error == "encoding_failure")
