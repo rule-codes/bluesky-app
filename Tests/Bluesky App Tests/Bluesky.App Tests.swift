@@ -86,4 +86,22 @@ struct `Bluesky.App Tests` {
         #expect(throws: Bluesky.Atproto.Unreadable("canUpload")) { try Bluesky.App.Video.Limits(Array("{}".utf8)) }
         #expect(Bluesky.App.Video.Limits.method == "app.bsky.video.getUploadLimits" && Bluesky.App.Video.host == "video.bsky.app")
     }
+
+    @Test
+    func `an upload in parts: the start, a part, the end, and where each part lies in the file`() throws {
+        let start = Bluesky.App.Video.Parts.Start(size: 25, name: "a film.mp4", width: 1080, height: 1350)
+        let spelled = try Bluesky.Atproto.Members(start.bytes)
+        #expect(try spelled.integer("sizeBytes") == 25 && spelled.string("mimeType") == "video/mp4" && spelled.string("name") == "a film.mp4")
+        #expect(try spelled.integer("width") == 1080 && spelled.integer("height") == 1350)
+        #expect(try Bluesky.Atproto.Members(Bluesky.App.Video.Parts.Start(size: 1, name: "f").bytes)["width"] == nil)
+        let reply = #"{"jobId":"u/1","partSizeBytes":10,"partCount":3,"expiresAt":"2026-12-07T18:00:00Z"}"#
+        let parts = try Bluesky.App.Video.Parts(Array(reply.utf8))
+        #expect(parts == .init(id: "u/1", size: 10, count: 3))
+        #expect((1...3).map { parts.offset(of: $0) } == [0, 10, 20] && (1...4).map { parts.length(of: $0, in: 25) } == [10, 10, 5, 0])
+        #expect(Bluesky.App.Video.Parts.Part(id: parts.id, number: 3).query == "jobId=u%2F1&partNumber=3")
+        #expect(String(decoding: Bluesky.App.Video.Parts.End(id: "u/1").bytes, as: UTF8.self).contains(#""jobId":"#))
+        #expect(throws: Bluesky.Atproto.Unreadable("partSizeBytes")) { try Bluesky.App.Video.Parts(Array(#"{"jobId":"u"}"#.utf8)) }
+        #expect(Bluesky.App.Video.Parts.Start.method == "app.bsky.video.startUpload" && Bluesky.App.Video.Parts.Part.method == "app.bsky.video.uploadPart")
+        #expect(Bluesky.App.Video.Parts.End.finish == "app.bsky.video.finishUpload" && Bluesky.App.Video.Parts.End.abort == "app.bsky.video.abortUpload")
+    }
 }
