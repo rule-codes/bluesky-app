@@ -72,7 +72,9 @@ struct `Bluesky.App Tests` {
             #"{"jobId":"j1","did":"did:plc:invented","state":"JOB_STATE_COMPLETED","error":"already_exists","message":"Video already processed","#
             + #""blob":{"$type":"blob","ref":{"$link":"bafkreiinvented"},"mimeType":"video/mp4","size":1024}}"#
         #expect(try Bluesky.App.Video.Job(Array(known.utf8)) == .init(id: "j1", state: .completed, blob: Self.blob, error: "already_exists", message: "Video already processed"))
-        let failed = try Bluesky.App.Video.Job(Array(#"{"jobStatus":{"jobId":"j1","did":"did:plc:invented","state":"JOB_STATE_FAILED","error":"too large","failureCode":"pds_upload_unsupported_blob_size"}}"#.utf8))
+        let failed = try Bluesky.App.Video.Job(
+            Array(#"{"jobStatus":{"jobId":"j1","did":"did:plc:invented","state":"JOB_STATE_FAILED","error":"too large","failureCode":"pds_upload_unsupported_blob_size"}}"#.utf8)
+        )
         #expect(failed.state == .failed && failed.error == "too large" && failed.code == "pds_upload_unsupported_blob_size")
         #expect(throws: Bluesky.Atproto.Unreadable("jobId")) { try Bluesky.App.Video.Job(Array(#"{"jobStatus":{"state":"X"}}"#.utf8)) }
     }
