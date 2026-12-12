@@ -16,6 +16,11 @@ extension Bluesky.App.Video.Parts.Part {
     public static let type = "application/octet-stream"
 
     public var query: String {
-        "jobId=\(Bluesky.App.Video.escaped(id))&partNumber=\(number)"
+        var text = "jobId="
+        text.reserveCapacity(38 + 3 * id.utf8.count)
+        Bluesky.App.Video.escape(id, into: &text)
+        text += "&partNumber="
+        text += String(number)
+        return text
     }
 }

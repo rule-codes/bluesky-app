@@ -18,6 +18,8 @@ extension Bluesky.App.Video.Upload {
     public static let bound = "com.atproto.repo.uploadBlob"
 
     public var query: String {
-        "did=\(did)&name=\(Bluesky.App.Video.escaped(name))"
+        var text = "did=\(did)&name="
+        Bluesky.App.Video.escape(name, into: &text)
+        return text
     }
 }
